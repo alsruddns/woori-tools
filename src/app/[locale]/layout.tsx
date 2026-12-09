@@ -5,6 +5,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "../globals.css";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
+import { Advertising } from "@/components/advertising";
 import { RussianPublishedShell } from "@/components/layout/russian-published-shell";
 import { TurkishPublishedShell } from "@/components/layout/turkish-published-shell";
 import { PolishPublishedShell } from "@/components/layout/polish-published-shell";
@@ -28,11 +29,6 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_ORIGIN),
   title: { default: "Woori Tools", template: "%s" },
   applicationName: SITE_NAME,
-  verification: {
-    other: {
-      "google-adsense-account": "ca-pub-8033378933696766",
-    },
-  },
   icons: {
     icon: "/_assets/tools/icons/icon.png",
     apple: "/_assets/tools/icons/apple-icon.png",
@@ -76,6 +72,7 @@ export default async function LocaleLayout({
       <body className="flex min-h-full flex-col bg-slate-50 text-slate-900">
         <SiteHeader locale={locale} />
         <div className="flex-1">{children}</div>
+        <Advertising locale={locale} format="320x50" />
         <SiteFooter locale={locale} messages={messages} />
         <CopyToast locale={locale} />
         <GoogleAnalytics />
