@@ -71,8 +71,8 @@ export default async function LocaleLayout({
     <html lang={intlLocale} className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col bg-slate-50 text-slate-900">
         <SiteHeader locale={locale} />
+        <Advertising locale={locale} format="320x50" sideRails />
         <div className="flex-1">{children}</div>
-        <Advertising locale={locale} format="320x50" />
         <SiteFooter locale={locale} messages={messages} />
         <CopyToast locale={locale} />
         <GoogleAnalytics />
