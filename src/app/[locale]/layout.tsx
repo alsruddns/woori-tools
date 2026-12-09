@@ -5,7 +5,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "../globals.css";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
-import { Advertising } from "@/components/advertising";
+import { AdvertisingLayout, ToolsIndexAdvertising } from "@/components/advertising";
 import { RussianPublishedShell } from "@/components/layout/russian-published-shell";
 import { TurkishPublishedShell } from "@/components/layout/turkish-published-shell";
 import { PolishPublishedShell } from "@/components/layout/polish-published-shell";
@@ -71,8 +71,7 @@ export default async function LocaleLayout({
     <html lang={intlLocale} className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col bg-slate-50 text-slate-900">
         <SiteHeader locale={locale} />
-        <Advertising locale={locale} format="320x50" sideRails />
-        <div className="flex-1">{children}</div>
+        <AdvertisingLayout locale={locale}><ToolsIndexAdvertising locale={locale} /><div className="flex-1">{children}</div></AdvertisingLayout>
         <SiteFooter locale={locale} messages={messages} />
         <CopyToast locale={locale} />
         <GoogleAnalytics />

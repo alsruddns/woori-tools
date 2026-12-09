@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { localizePath, type PublishedTargetLocale } from "@/i18n/routing";
+import { Advertising } from "@/components/advertising";
 import { matchesToolSearch } from "@/lib/tool-navigation";
 
 export type NavigationTool = { slug: string; title: string; keywords: string[]; description: string };
@@ -73,6 +74,7 @@ export function ToolNavigationShell(props: Props) {
           {props.openLabel}
         </button>
       </div>
+      <Advertising locale={props.locale} />
       {props.children}
     </div>
     {adsEnabled && <AdRail label={props.adLabel} position="right-rail" className="min-[1500px]:block" showPlaceholder={showAdPlaceholder} />}
