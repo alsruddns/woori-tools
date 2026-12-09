@@ -78,9 +78,9 @@ test("footer keeps locale-first privacy and terms links and localized contact op
   assert.match(dialog, /krdd125@gmail\.com/);
 });
 
-test("disabled ads suppress the rail and placeholder regardless of placeholder configuration", async () => {
+test("legacy advertising rail stays disabled", async () => {
   const source = await readFile(new URL("../src/components/tool/tool-navigation-shell.tsx", import.meta.url), "utf8");
-  assert.match(source, /const adsEnabled = process\.env\.NEXT_PUBLIC_ADS_ENABLED === "true"/);
+  assert.match(source, /const adsEnabled = false/);
   assert.match(source, /const showAdPlaceholder = adsEnabled && process\.env\.NEXT_PUBLIC_SHOW_AD_PLACEHOLDER === "true"/);
   assert.match(source, /\{adsEnabled && <AdRail/);
   assert.match(source, /\{showPlaceholder && <div/);

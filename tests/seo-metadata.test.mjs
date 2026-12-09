@@ -28,6 +28,6 @@ test("legacy locales keep canonical hreflang and RU remains limited to published
   assert.match(toolPage, /targetLocalePublication\.ru\.publishedToolSlugs\.includes\(slug\)/);
 });
 
-test("Google AdSense account verification is configured in the shared locale metadata", () => {
-  assert.match(layout, /verification:\s*\{\s*other:\s*\{\s*"google-adsense-account":\s*"ca-pub-8033378933696766"/);
+test("shared locale metadata omits retired AdSense verification", () => {
+  assert.doesNotMatch(layout, /google-adsense-account/);
 });
