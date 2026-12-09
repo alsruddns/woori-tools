@@ -74,7 +74,7 @@ export function Advertising({ locale, format = "native" }: Props) {
   return (
     <>
       {choice === true && (
-        <aside className="mx-auto my-8 flex w-full max-w-[960px] flex-col items-center gap-3 px-3" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "0.75rem", width: "100%", maxWidth: "960px", margin: "2rem auto", padding: "0 0.75rem" }} aria-label={copy.ad}>
+        <aside className="mx-auto my-8 flex w-full max-w-[960px] flex-col items-center gap-3 px-3" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "0.75rem", width: "100%", maxWidth: "960px", margin: "0.75rem auto", padding: "0 0.75rem" }} aria-label={copy.ad}>
           {selectedFormat === "native" ? (
             <iframe
               title={`Adsterra · ${copy.ad}`}
@@ -92,7 +92,6 @@ export function Advertising({ locale, format = "native" }: Props) {
             />
           )}
           <p className="text-center text-xs" style={{ margin: 0, textAlign: "center", fontSize: "0.75rem" }}>{copy.ad}</p>
-          <p className="text-center text-xs" style={{ margin: 0, textAlign: "center", fontSize: "0.75rem" }}>{copy.affiliate}</p>
           <iframe
             title={`eBay Partner Network · ${copy.ad}`}
             sandbox="allow-scripts"
