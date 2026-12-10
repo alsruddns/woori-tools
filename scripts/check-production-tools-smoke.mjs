@@ -1,9 +1,8 @@
-import { readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 
 const EXPECTED_TOOL_COUNT = 176;
-const TARGET_LOCALES = ["fil", "bn", "uk", "ms", "sv", "cs", "ro", "el"];
-const ROUTING_SOURCE = new URL("../src/i18n/routing.ts", import.meta.url);
+const OPEN_LOCALES = ["ko", "en", "zh", "ja", "th"];
+const CLOSED_LOCALES = ["es", "pt-br", "de", "fr", "vi", "id", "zh-tw", "it", "nl", "hi", "ru", "tr", "pl", "fil", "bn", "uk", "ms", "sv", "cs", "ro", "el"];
 
 export function extractRouteLocales(source) {
   return [...source.matchAll(/routeLocale:\s*"([^"]+)"/g)].map((match) => match[1]);
@@ -57,9 +56,7 @@ async function run() {
   const origin = new URL(process.env.PRODUCTION_BASE_URL ?? "https://www.woori.today").origin;
   const canonicalOrigin = new URL(process.env.CANONICAL_BASE_URL ?? origin).origin;
   const deploymentId = process.env.DEPLOY_SHA ?? `${Date.now()}`;
-  const routingSource = await readFile(ROUTING_SOURCE, "utf8");
-  const locales = extractRouteLocales(routingSource);
-  if (locales.length !== 26 || new Set(locales).size !== 26) throw new Error(`Expected 26 unique app locales; found ${locales.length}`);
+  const locales = OPEN_LOCALES;
 
   const sitemapUrl = new URL("/tools-sitemap.xml", origin);
   sitemapUrl.searchParams.set("deployment_check", deploymentId);
@@ -71,10 +68,9 @@ async function run() {
     if (count !== EXPECTED_TOOL_COUNT) throw new Error(`${locale} has ${count} Tools sitemap details; expected ${EXPECTED_TOOL_COUNT}`);
   }
   const totalDetails = [...counts.values()].reduce((sum, count) => sum + count, 0);
-  if (totalDetails !== 4_576) throw new Error(`Tools sitemap has ${totalDetails} detail URLs; expected 4576`);
+  if (totalDetails !== 880) throw new Error(`Tools sitemap has ${totalDetails} detail URLs; expected 880`);
 
-  const pagesToCheck = ["ko", ...TARGET_LOCALES].map((locale) => `/${locale}/tools/json-formatter`);
-  pagesToCheck.push("/fil/tools/tarot-card");
+  const pagesToCheck = locales.map((locale) => `/${locale}/tools/json-formatter`);
   for (const path of pagesToCheck) {
     const locale = path.split("/")[1];
     const url = new URL(path, origin);
@@ -84,8 +80,15 @@ async function run() {
     validateLocalizedPageHtml(html, `${canonicalOrigin}${path}`, locale);
   }
 
-  console.log(`Verified ${locales.length} locales × ${EXPECTED_TOOL_COUNT} sitemap detail URLs = ${totalDetails}.`);
-  console.log(`Verified canonical, self hreflang, x-default, and rendered H1 on ${pagesToCheck.length} live pages.`);
+  for (const locale of CLOSED_LOCALES) {
+    const response = await fetch(new URL(`/${locale}/tools/json-formatter?deployment_check=${deploymentId}`, origin), {
+      headers: { "cache-control": "no-cache" },
+    });
+    if (response.status !== 404) throw new Error(`Closed Tools locale /${locale} returned HTTP ${response.status}; expected 404`);
+  }
+
+  console.log(`Verified ${locales.length} open locales × ${EXPECTED_TOOL_COUNT} sitemap detail URLs = ${totalDetails}.`);
+  console.log(`Verified canonical, self hreflang, x-default, and rendered H1 on ${pagesToCheck.length} live pages; ${CLOSED_LOCALES.length} closed locales return 404.`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
