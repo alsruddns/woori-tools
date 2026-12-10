@@ -24,12 +24,12 @@ export function countToolDetailsByLocale(xml, expectedLocales) {
   return counts;
 }
 
-export function validateLocalizedPageHtml(html, url, locale) {
+export function validateLocalizedPageHtml(html, url, locale, hreflang = locale) {
   const normalizedHtml = html.toLowerCase();
   const canonicalTag = [...normalizedHtml.matchAll(/<link\b[^>]*>/g)].map((match) => match[0]).find((tag) => /\brel="canonical"/.test(tag));
   const canonical = canonicalTag?.match(/\bhref="([^"]+)"/)?.[1];
   if (canonical !== url) throw new Error(`Canonical mismatch for ${url}: ${canonical ?? "missing"}`);
-  if (!normalizedHtml.includes(`hreflang="${locale}"`)) throw new Error(`Missing ${locale} hreflang on ${url}`);
+  if (!normalizedHtml.includes(`hreflang="${hreflang}"`)) throw new Error(`Missing ${hreflang} hreflang on ${url}`);
   if (!normalizedHtml.includes('hreflang="x-default"')) throw new Error(`Missing x-default hreflang on ${url}`);
   if (!/<h1\b[^>]*>\s*[^<\s]/.test(normalizedHtml)) throw new Error(`Missing visible H1 on ${url}`);
 }
@@ -57,6 +57,7 @@ async function run() {
   const canonicalOrigin = new URL(process.env.CANONICAL_BASE_URL ?? origin).origin;
   const deploymentId = process.env.DEPLOY_SHA ?? `${Date.now()}`;
   const locales = OPEN_LOCALES;
+  const selfHreflangs = { ko: "ko", en: "en", zh: "zh-CN", ja: "ja", th: "th" };
 
   const sitemapUrl = new URL("/tools-sitemap.xml", origin);
   sitemapUrl.searchParams.set("deployment_check", deploymentId);
@@ -77,7 +78,7 @@ async function run() {
     url.searchParams.set("deployment_check", deploymentId);
     const response = await fetchWithRetry(url.href);
     const html = await response.text();
-    validateLocalizedPageHtml(html, `${canonicalOrigin}${path}`, locale);
+    validateLocalizedPageHtml(html, `${canonicalOrigin}${path}`, locale, selfHreflangs[locale]);
   }
 
   for (const locale of CLOSED_LOCALES) {
