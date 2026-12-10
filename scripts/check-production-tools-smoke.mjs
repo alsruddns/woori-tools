@@ -29,7 +29,7 @@ export function validateLocalizedPageHtml(html, url, locale, hreflang = locale) 
   const canonicalTag = [...normalizedHtml.matchAll(/<link\b[^>]*>/g)].map((match) => match[0]).find((tag) => /\brel="canonical"/.test(tag));
   const canonical = canonicalTag?.match(/\bhref="([^"]+)"/)?.[1];
   if (canonical !== url) throw new Error(`Canonical mismatch for ${url}: ${canonical ?? "missing"}`);
-  if (!normalizedHtml.includes(`hreflang="${hreflang}"`)) throw new Error(`Missing ${hreflang} hreflang on ${url}`);
+  if (!normalizedHtml.includes(`hreflang="${hreflang.toLowerCase()}"`)) throw new Error(`Missing ${hreflang} hreflang on ${url}`);
   if (!normalizedHtml.includes('hreflang="x-default"')) throw new Error(`Missing x-default hreflang on ${url}`);
   if (!/<h1\b[^>]*>\s*[^<\s]/.test(normalizedHtml)) throw new Error(`Missing visible H1 on ${url}`);
 }
