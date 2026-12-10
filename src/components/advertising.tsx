@@ -97,7 +97,6 @@ export function Advertising({ locale }: { locale: string }) {
   const copy = isAdConsentLocale(locale) ? adConsentCopy[locale] : null;
   const anchor = useRef<HTMLSpanElement>(null);
   const area = useRef<HTMLElement>(null);
-  const pathname = usePathname();
   const [target, setTarget] = useState<HTMLElement | null>(null);
   const [width, setWidth] = useState(0);
   const [mobile, setMobile] = useState(false);
@@ -121,10 +120,10 @@ export function Advertising({ locale }: { locale: string }) {
     const observer = new MutationObserver(place);
     observer.observe(scope, { childList: true, subtree: true });
     return () => { observer.disconnect(); host.remove(); };
-  }, [pathname, copy]);
+  }, [copy]);
 
   useEffect(() => {
-    if (!area.current) return;
+    if (!area.current || typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver(([entry]) => {
       setWidth(entry.contentRect.width);
       setMobile(window.innerWidth <= 767);
