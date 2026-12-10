@@ -11,13 +11,14 @@ export function createSitemapEntries({
 }) {
   const paths = [{ path: "/tools", supportedLocales: locales }, ...tools.map(({ slug, supportedLocales = locales }) => ({ path: `/tools/${slug}`, supportedLocales }))];
 
-  return paths.flatMap(({ path, supportedLocales }) =>
-    supportedLocales.map((locale) => ({
+  return paths.flatMap(({ path, supportedLocales }) => {
+    const openLocales = supportedLocales.filter((locale) => locales.includes(locale));
+    return openLocales.map((locale) => ({
       url: `${siteOrigin}/${locale}${path}`,
       lastModified,
       changeFrequency: path === "/tools" ? "weekly" : "monthly",
       priority: path === "/tools" ? 1 : 0.8,
-      alternates: { languages: languageAlternates(path, supportedLocales) },
-    })),
-  );
+      alternates: { languages: languageAlternates(path, openLocales) },
+    }));
+  });
 }

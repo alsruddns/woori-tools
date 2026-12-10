@@ -12,11 +12,11 @@ const projectRoot = fileURLToPath(new URL("../", import.meta.url));
 const registryPath = "src/registry/tools.ts";
 const previousRegistryFiles = [registryPath, "src/i18n/routing.ts", "src/lib/country-tool-slugs.ts"];
 
-const [{ tools }, { publishedTargetLocales }] = await Promise.all([
+const [{ tools }, { openTargetLocales }] = await Promise.all([
   tsImport("../src/registry/tools.ts", import.meta.url),
   tsImport("../src/i18n/routing.ts", import.meta.url),
 ]);
-const locales = publishedTargetLocales;
+const locales = openTargetLocales;
 export { tools as registryTools, locales as LOCALES };
 
 export function getIndexNowKey() {
@@ -32,7 +32,7 @@ export function getIndexNowKeyLocation() {
 export function createIndexNowUrls(toolDefinitions = tools, slugs = null) {
   const publicTools = toolDefinitions.filter(({ isPublic }) => isPublic);
   const selectedTools = slugs === null ? publicTools : publicTools.filter(({ slug }) => slugs.has(slug));
-  const paths = [{ path: "/tools", locales }, ...selectedTools.map(({ slug, supportedLocales = locales }) => ({ path: `/tools/${slug}`, locales: supportedLocales }))];
+  const paths = [{ path: "/tools", locales }, ...selectedTools.map(({ slug, supportedLocales = locales }) => ({ path: `/tools/${slug}`, locales: supportedLocales.filter((locale) => locales.includes(locale)) }))];
   return [...new Set(paths.flatMap(({ path, locales: supported }) => supported.map((locale) => `${SITE_ORIGIN}/${locale}${path}`)))];
 }
 

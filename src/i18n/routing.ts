@@ -34,10 +34,12 @@ export const plannedLocaleConfig = [
 
 export const targetLocaleConfig = [...localeConfig, ...plannedLocaleConfig] as const;
 export const publishedTargetLocaleConfig = [...localeConfig, ...plannedLocaleConfig] as const;
+export const openTargetLocaleConfig = [localeConfig[0], localeConfig[1], localeConfig[3], localeConfig[2], localeConfig[10]] as const;
 export type RouteLocale = (typeof localeConfig)[number]["routeLocale"];
 export type Locale = RouteLocale;
 // Published target locales use a dedicated route shell and per-tool allowlist.
 export type PublishedTargetLocale = (typeof publishedTargetLocaleConfig)[number]["routeLocale"];
+export type OpenTargetLocale = (typeof openTargetLocaleConfig)[number]["routeLocale"];
 export type PlannedLocale = (typeof plannedLocaleConfig)[number]["routeLocale"];
 export type TargetLocale = (typeof targetLocaleConfig)[number]["routeLocale"];
 export type UiLocale = "ko" | "en" | "ja" | "zh";
@@ -45,12 +47,14 @@ export type LocaleConfig = (typeof localeConfig)[number];
 export const locales = localeConfig.map(({ routeLocale }) => routeLocale) as [RouteLocale, ...RouteLocale[]];
 export const targetLocales = targetLocaleConfig.map(({ routeLocale }) => routeLocale) as [TargetLocale, ...TargetLocale[]];
 export const publishedTargetLocales = publishedTargetLocaleConfig.map(({ routeLocale }) => routeLocale) as [PublishedTargetLocale, ...PublishedTargetLocale[]];
+export const openTargetLocales = openTargetLocaleConfig.map(({ routeLocale }) => routeLocale) as [OpenTargetLocale, ...OpenTargetLocale[]];
 export const localeLabels = Object.fromEntries(localeConfig.map(({ routeLocale, nativeName }) => [routeLocale, nativeName])) as Record<RouteLocale, string>;
 export const targetLocaleLabels = Object.fromEntries(targetLocaleConfig.map(({ routeLocale, nativeName }) => [routeLocale, nativeName])) as Record<TargetLocale, string>;
 export const intlLocales = Object.fromEntries(localeConfig.map(({ routeLocale, intlLocale }) => [routeLocale, intlLocale])) as Record<RouteLocale, string>;
 export const hreflangs = Object.fromEntries(localeConfig.map(({ routeLocale, hreflang }) => [routeLocale, hreflang])) as Record<RouteLocale, string>;
 export const publishedTargetHreflangs = Object.fromEntries(publishedTargetLocaleConfig.map(({ routeLocale, hreflang }) => [routeLocale, hreflang])) as Record<PublishedTargetLocale, string>;
 export const publishedTargetLocaleLabels = Object.fromEntries(publishedTargetLocaleConfig.map(({ routeLocale, nativeName }) => [routeLocale, nativeName])) as Record<PublishedTargetLocale, string>;
+export const openTargetLocaleLabels = Object.fromEntries(openTargetLocaleConfig.map(({ routeLocale, nativeName }) => [routeLocale, nativeName])) as Record<OpenTargetLocale, string>;
 
 export function getLocaleConfig(routeLocale: string): LocaleConfig | undefined {
   return localeConfig.find((item) => item.routeLocale === routeLocale);
@@ -66,6 +70,10 @@ export function isLocale(value: string): value is RouteLocale {
 
 export function isPublishedTargetLocale(value: string): value is PublishedTargetLocale {
   return publishedTargetLocaleConfig.some((item) => item.routeLocale === value);
+}
+
+export function isOpenTargetLocale(value: string): value is OpenTargetLocale {
+  return openTargetLocaleConfig.some((item) => item.routeLocale === value);
 }
 
 export function isTargetLocale(value: string): value is TargetLocale {

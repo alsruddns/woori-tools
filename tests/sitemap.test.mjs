@@ -19,7 +19,7 @@ async function importTypeScript(path, replacements = []) {
   return import(`data:text/javascript;base64,${Buffer.from(outputText).toString("base64")}`);
 }
 
-const { locales, plannedLocaleConfig, publishedTargetLocales, localeConfig, publishedTargetHreflangs } = await importTypeScript("../src/i18n/routing.ts");
+const { locales, plannedLocaleConfig, publishedTargetLocales, openTargetLocales, localeConfig, publishedTargetHreflangs } = await importTypeScript("../src/i18n/routing.ts");
 const { getTargetTurkishToolTranslation, targetTurkishToolSlugs } = await importTypeScript("../src/registry/target-tr-translations.ts");
 const { getTargetFilipinoToolTranslation, targetFilipinoToolSlugs } = await importTypeScript("../src/registry/target-fil-translations.ts");
 const { getTargetSevenToolTranslation, targetSevenToolSlugs } = await importTypeScript("../src/registry/target-seven-tools-translations.ts", [[
@@ -240,8 +240,8 @@ const { tools: publicTools, filterPublicTools } = await importTypeScript("../src
 ]);
 const seoSource = await readFile(new URL("../src/lib/seo.ts", import.meta.url), "utf8");
 const { languageAlternates } = await importTypeScript("../src/lib/seo.ts", [[
-  'import { getPublishedTargetLocaleConfig, publishedTargetHreflangs, locales, type PublishedTargetLocale } from "@/i18n/routing";',
-  `const locales = ${JSON.stringify(publishedTargetLocales)}; const publishedTargetHreflangs = ${JSON.stringify(publishedTargetHreflangs)};`,
+  'import { getPublishedTargetLocaleConfig, isOpenTargetLocale, openTargetLocales, publishedTargetHreflangs, type OpenTargetLocale, type PublishedTargetLocale } from "@/i18n/routing";',
+  `const localeConfig = ${JSON.stringify(localeConfig)}; const openTargetLocales = ${JSON.stringify(openTargetLocales)}; const isOpenTargetLocale = (locale) => openTargetLocales.includes(locale); const getPublishedTargetLocaleConfig = (locale) => localeConfig.find((entry) => entry.routeLocale === locale); const publishedTargetHreflangs = ${JSON.stringify(publishedTargetHreflangs)};`,
 ]]);
 const sitemapSource = await readFile(new URL("../src/app/sitemap.ts", import.meta.url), "utf8");
 const localeLayoutSource = await readFile(new URL("../src/app/[locale]/layout.tsx", import.meta.url), "utf8");
@@ -321,21 +321,26 @@ const sitemapTools = publicTools.map((tool) => ({
   ...tool,
   supportedLocales: [...new Set([...tool.supportedLocales, ...(turkishPublishedSlugs.includes(tool.slug) ? ["tr"] : []), ...(polishPublishedSlugs.has(tool.slug) ? ["pl"] : [])])],
 }));
+const allLanguageAlternates = (path, supported = publishedTargetLocales) => ({
+  ...Object.fromEntries(supported.map((locale) => [publishedTargetHreflangs[locale], `${siteOrigin}/${locale}${path}`])),
+  "x-default": `${siteOrigin}/ko${path}`,
+});
 const entries = createSitemapEntries({
   tools: sitemapTools,
   locales: publishedTargetLocales,
   siteOrigin,
-  languageAlternates,
+  languageAlternates: allLanguageAlternates,
   lastModified: new Date("2026-10-08T00:00:00.000Z"),
 });
+const openEntries = createSitemapEntries({ tools: sitemapTools, locales: openTargetLocales, siteOrigin, languageAlternates });
 
-test("sitemap is generated from the public registry and includes every locale", () => {
+test("production sitemap is generated from the public registry and exposes only the five open locales", () => {
   assert.match(sitemapSource, /import \{ tools \} from "@\/registry\/tools"/);
-  assert.match(sitemapSource, /createSitemapEntries\(\{[\s\S]*?tools,[\s\S]*?locales: publishedTargetLocales,[\s\S]*?languageAlternates/);
+  assert.match(sitemapSource, /createSitemapEntries\(\{[\s\S]*?tools,[\s\S]*?locales: openTargetLocales,[\s\S]*?languageAlternates/);
   assert.ok(publicTools.length > 0);
   assert.ok(publicTools.every(({ isPublic }) => isPublic));
   assert.equal(publicTools.some(({ slug }) => slug === "ladder-game"), false);
-  assert.match(localeLayoutSource, /return publishedTargetLocales\.map\(\(locale\) => \(\{ locale \}\)\)/);
+  assert.match(localeLayoutSource, /return openTargetLocales\.map\(\(locale\) => \(\{ locale \}\)\)/);
   assert.match(toolPageSource, /supportedLocales\.includes\(params\.locale as Locale\)/);
 
   const listingEntries = entries.filter(({ url }) => /\/tools$/.test(url));
@@ -343,6 +348,7 @@ test("sitemap is generated from the public registry and includes every locale", 
   assert.equal(locales.length, 15);
   assert.equal(publishedTargetLocales.length, 26);
   assert.equal(publishedTargetLocales.includes("pl"), true);
+  assert.deepEqual(openTargetLocales, ["ko", "en", "zh", "ja", "th"]);
   assert.equal(listingEntries.length, 26);
   const expectedDetailCount = sitemapTools.reduce((sum, tool) => sum + tool.supportedLocales.length, 0);
   assert.equal(detailEntries.length, expectedDetailCount);
@@ -376,6 +382,13 @@ test("sitemap is generated from the public registry and includes every locale", 
     assert.doesNotMatch(pathname, /^\/tools(?:\/|$)/);
     assert.doesNotMatch(pathname, /^\/_assets(?:\/|$)/);
   }
+
+  const openListingEntries = openEntries.filter(({ url }) => /\/tools$/.test(url));
+  const openDetailEntries = openEntries.filter(({ url }) => /\/tools\/[^/]+$/.test(url));
+  assert.equal(openListingEntries.length, openTargetLocales.length);
+  assert.equal(openDetailEntries.length, sitemapTools.reduce((sum, tool) => sum + tool.supportedLocales.filter((locale) => openTargetLocales.includes(locale)).length, 0));
+  assert.ok(openEntries.every(({ url }) => new RegExp(`^https://www\\.woori\\.today/(${openTargetLocales.join("|")})/tools(?:/[^/]+)?$`).test(url)));
+  assert.ok(openEntries.every(({ alternates }) => Object.keys(alternates.languages).every((locale) => locale === "x-default" || Object.values(publishedTargetHreflangs).some((hreflang) => openTargetLocales.some((locale) => publishedTargetHreflangs[locale] === hreflang)))));
 
   assert.match(nextConfig, /source: "\/tools-sitemap\.xml", destination: "\/sitemap\.xml"/);
 });
@@ -804,15 +817,12 @@ test("Turkish verified tool workspaces publish only their approved routes", () =
   assert.match(specialRandomWorkspaceSource, /tr:\{people:"Katılımcılar \(her satıra bir kişi\)"[\s\S]*?arrange:"Koltukları dağıt"/);
   assert.match(specialRandomWorkspaceSource, /Object\.assign\(wheelCopy, \{ tr: \{ label: "Her satıra bir seçenek yazın"/);
   for (const slug of uiSlugs) {
-    assert.equal(entries.some(({ url }) => url === `${siteOrigin}/tr/tools/${slug}`), true);
-    const entry = entries.find(({ url }) => url === `${siteOrigin}/tr/tools/${slug}`);
-    assert.equal(entry.alternates.languages.tr, `${siteOrigin}/tr/tools/${slug}`);
-    assert.equal(entry.alternates.languages["x-default"], `${siteOrigin}/ko/tools/${slug}`);
+    assert.equal(openEntries.some(({ url }) => url === `${siteOrigin}/tr/tools/${slug}`), false);
   }
   assert.equal(turkishPublishedSlugs.length, 176);
   for (const slug of ["base32-encoder-decoder", "ulid-generator", "uuid-v7-generator"]) assert.ok(turkishPublishedSlugs.includes(slug));
   for (const slug of ["simplified-traditional-chinese-converter","chinese-number-kanji-converter","rmb-uppercase-converter","chinese-zodiac-calculator","chinese-sexagenary-cycle-calculator","chinese-phone-number-formatter","taiwan-phone-number-formatter"]) assert.ok(turkishPublishedSlugs.includes(slug));
-  assert.match(localeLayoutSource, /rawLocale === "tr"/);
+  assert.match(localeLayoutSource, /isOpenTargetLocale\(rawLocale\)/);
   assert.match(toolPageSource, /rawLocale === "tr"\) return <TurkishPublishedToolPage/);
   assert.match(toolPageSource, /pageMetadata\(\{ locale: "tr"/);
   assert.match(toolPageSource, /inLanguage: "tr-TR"/);
