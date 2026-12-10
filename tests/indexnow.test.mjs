@@ -19,11 +19,11 @@ const {
   registryTools,
 } = await import("../scripts/submit-indexnow.mjs");
 
-test("IndexNow imports the actual registry and submits all public tools in every supported locale", () => {
+test("IndexNow imports the registry and submits public tools only in the five open locales", () => {
   assert.ok(registryTools.length >= 160);
-  assert.equal(LOCALES.length, 26);
+  assert.deepEqual(LOCALES, ["ko", "en", "zh", "ja", "th"]);
   const urls = createIndexNowUrls([...registryTools, { slug: "private-tool", isPublic: false }]);
-  const expectedDetailCount = registryTools.reduce((sum, tool) => sum + (tool.isPublic ? tool.supportedLocales.length : 0), 0);
+  const expectedDetailCount = registryTools.reduce((sum, tool) => sum + (tool.isPublic ? tool.supportedLocales.filter((locale) => LOCALES.includes(locale)).length : 0), 0);
   assert.equal(urls.length, expectedDetailCount + LOCALES.length);
   assert.equal(new Set(urls).size, urls.length);
   assert.ok(!urls.some((url) => url.includes("private-tool")));
@@ -34,6 +34,7 @@ test("IndexNow imports the actual registry and submits all public tools in every
   }
   const detailUrls = urls.filter((url) => /\/tools\/[^/]+$/.test(new URL(url).pathname));
   assert.equal(detailUrls.length, expectedDetailCount);
+  assert.ok(urls.every((url) => LOCALES.includes(new URL(url).pathname.split("/")[1])));
 });
 
 test("IndexNow key is read from the environment and has a clear missing-key error", () => {

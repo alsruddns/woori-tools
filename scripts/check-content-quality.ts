@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { access, readdir, readFile } from "node:fs/promises";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { locales, publishedTargetLocales, type PlannedLocale, type PublishedTargetLocale } from "../src/i18n/routing";
+import { locales, openTargetLocales, publishedTargetLocales, type PlannedLocale, type PublishedTargetLocale } from "../src/i18n/routing";
 import { getMessages } from "../src/i18n/messages";
 import { getLocalizedCategories } from "../src/registry/category-translations";
 import { getFileGuidance } from "../src/registry/file-guidance";
@@ -265,14 +265,14 @@ for (const locale of publishedTargetLocales.filter((item) => !locales.includes(i
   }
 }
 
-const sitemapEntries = createSitemapEntries({ tools, locales: publishedTargetLocales, siteOrigin: SITE_ORIGIN, languageAlternates: (path: string, supported?: readonly string[]) => languageAlternates(path, supported as PublishedTargetLocale[] | undefined) });
-const expectedToolUrls = tools.reduce((sum, tool) => sum + tool.supportedLocales.length, 0);
+const sitemapEntries = createSitemapEntries({ tools, locales: openTargetLocales, siteOrigin: SITE_ORIGIN, languageAlternates: (path: string, supported?: readonly string[]) => languageAlternates(path, supported as PublishedTargetLocale[] | undefined) });
+const expectedToolUrls = tools.reduce((sum, tool) => sum + tool.supportedLocales.filter((locale) => openTargetLocales.includes(locale as typeof openTargetLocales[number])).length, 0);
 const toolSitemapEntries = sitemapEntries.filter((entry) => /\/tools\/[^/]+$/.test(entry.url));
 assert.equal(toolSitemapEntries.length, expectedToolUrls, "sitemap must contain every public tool and supported locale exactly once");
 assert.equal(new Set(toolSitemapEntries.map((entry) => entry.url)).size, expectedToolUrls, "duplicate tool sitemap URL");
 assert.ok(toolSitemapEntries.every((entry) => entry.url.startsWith(`${SITE_ORIGIN}/`)), "sitemap URL has wrong origin");
 assert.ok(toolSitemapEntries.every((entry) => entry.alternates.languages["x-default"]), "tool sitemap URL missing x-default alternate");
-assert.ok(toolSitemapEntries.every((entry) => Object.keys(entry.alternates.languages).length === tools.find((tool) => entry.url.endsWith(`/tools/${tool.slug}`))!.supportedLocales.length + 1), "tool sitemap alternates must match the registry locales and x-default");
+assert.ok(toolSitemapEntries.every((entry) => Object.keys(entry.alternates.languages).length === tools.find((tool) => entry.url.endsWith(`/tools/${tool.slug}`))!.supportedLocales.filter((locale) => openTargetLocales.includes(locale as typeof openTargetLocales[number])).length + 1), "tool sitemap alternates must match the open registry locales and x-default");
 
 async function sourceFiles(directory: string): Promise<string[]> {
   const result: string[] = [];

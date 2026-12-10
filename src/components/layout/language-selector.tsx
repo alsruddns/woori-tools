@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { getMessages } from "@/i18n/messages";
-import { publishedTargetLocaleLabels, publishedTargetLocales, resolveLocaleSelection, switchLocalePath, type PublishedTargetLocale } from "@/i18n/routing";
+import { openTargetLocaleLabels, openTargetLocales, resolveLocaleSelection, switchLocalePath, type PublishedTargetLocale } from "@/i18n/routing";
 import { getTool } from "@/registry/tools";
 
 export function LanguageSelector({ locale }: { locale: PublishedTargetLocale }) {
@@ -10,7 +10,7 @@ export function LanguageSelector({ locale }: { locale: PublishedTargetLocale }) 
   const messages = getMessages(locale);
   const segments = pathname.split("/").filter(Boolean);
   const pageTool = segments[1] === "tools" && segments[2] && !["category"].includes(segments[2]) ? getTool(segments[2]) : undefined;
-  const available = pageTool?.supportedLocales ?? publishedTargetLocales;
+  const available = pageTool?.supportedLocales ?? openTargetLocales;
 
   return (
     <div>
@@ -26,7 +26,7 @@ export function LanguageSelector({ locale }: { locale: PublishedTargetLocale }) 
         }}
         className="h-10 w-[8.5rem] max-w-[42vw] cursor-pointer rounded-lg border border-slate-200 bg-white px-2 text-xs text-slate-700 focus-visible:outline-2 focus-visible:outline-indigo-600 sm:w-auto sm:min-w-[11rem] sm:text-sm"
       >
-        {publishedTargetLocales.map((item) => <option key={item} value={item}>{publishedTargetLocaleLabels[item]}{available.includes(item) ? "" : " —"}</option>)}
+        {openTargetLocales.map((item) => <option key={item} value={item}>{openTargetLocaleLabels[item]}{available.includes(item) ? "" : " —"}</option>)}
       </select>
     </div>
   );

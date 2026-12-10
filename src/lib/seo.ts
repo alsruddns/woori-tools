@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getPublishedTargetLocaleConfig, publishedTargetHreflangs, locales, type PublishedTargetLocale } from "@/i18n/routing";
+import { getPublishedTargetLocaleConfig, isOpenTargetLocale, openTargetLocales, publishedTargetHreflangs, type OpenTargetLocale, type PublishedTargetLocale } from "@/i18n/routing";
 
 const siteOrigin = "https://www.woori.today";
 export const SITE_ORIGIN = siteOrigin;
@@ -15,9 +15,10 @@ export function localizedUrl(locale: PublishedTargetLocale, path: string): strin
   return absoluteUrl(`/${locale}${normalizedPath}`);
 }
 
-export function languageAlternates(path: string, supportedLocales: readonly PublishedTargetLocale[] = locales): Record<string, string> {
+export function languageAlternates(path: string, supportedLocales: readonly PublishedTargetLocale[] = openTargetLocales): Record<string, string> {
+  const openLocales = supportedLocales.filter((locale): locale is OpenTargetLocale => isOpenTargetLocale(locale));
   return {
-    ...Object.fromEntries(supportedLocales.map((locale) => [publishedTargetHreflangs[locale], localizedUrl(locale, path)])),
+    ...Object.fromEntries(openLocales.map((locale) => [publishedTargetHreflangs[locale], localizedUrl(locale, path)])),
     "x-default": localizedUrl("ko", path),
   };
 }
