@@ -63,7 +63,7 @@ export function ToolNavigationShell(props: Props) {
     ? "min-[1200px]:grid-cols-[260px_minmax(0,1fr)] min-[1500px]:grid-cols-[170px_260px_minmax(0,1fr)_170px]"
     : "min-[1200px]:grid-cols-[260px_minmax(0,1fr)]";
 
-  return <div className={`mx-auto grid w-full max-w-[1900px] grid-cols-1 gap-x-4 px-3 ${gridColumns} min-[1500px]:px-4`}>
+  return <div className={`woori-service-workspace mx-auto grid w-full grid-cols-1 gap-x-4 px-3 ${gridColumns} min-[1500px]:px-4`}>
     {adsEnabled && <AdRail label={props.adLabel} position="left-rail" className="min-[1500px]:block" showPlaceholder={showAdPlaceholder} />}
     <aside className="sticky top-16 hidden h-[calc(100vh-4rem)] min-w-0 border-r border-slate-200 bg-white min-[1200px]:block">
       <ToolSidebar {...props} />
